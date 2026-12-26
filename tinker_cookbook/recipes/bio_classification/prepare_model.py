@@ -66,7 +66,7 @@ def prepare_checkpoint_dir(
 
 @chz.chz
 class Config:
-    base: str
+    base: str | None = None  # required for HF snapshots, unused for checkpoint_dir
     head: str = "token"  # token | sequence
     labels: str = "C,E,H"  # comma-separated class names, in id order
     out: str = ""  # model directory to create; default under the cookbook cache
@@ -89,6 +89,8 @@ def main(cfg: Config) -> None:
     if cfg.checkpoint_dir:
         out = prepare_checkpoint_dir(Path(cfg.checkpoint_dir), cfg.model_type, cfg.head, labels)
     else:
+        if not cfg.base:
+            raise ValueError("base is required when checkpoint_dir is not set")
         out = prepare_hf_model(
             cfg.base,
             cfg.head,
